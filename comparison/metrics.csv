@@ -1,0 +1,9 @@
+Model,Direction,R@1,R@5,R@10,median_rank
+Scratch CNN–GRU,Text to photo,0.017400,0.080400,0.132800,97.000000
+Scratch CNN–GRU,Photo to text,0.023000,0.083000,0.138000,103.000000
+Frozen ResNet-18 and DistilBERT,Text to photo,0.147800,0.394200,0.526200,9.000000
+Frozen ResNet-18 and DistilBERT,Photo to text,0.194000,0.449000,0.589000,7.000000
+Fine-tuned ResNet-18 and DistilBERT,Text to photo,0.161800,0.418400,0.556400,8.000000
+Fine-tuned ResNet-18 and DistilBERT,Photo to text,0.221000,0.495000,0.636000,6.000000
+Zero-shot CLIP ViT-B/32,Text to photo,0.587400,0.834400,0.900400,1.000000
+Zero-shot CLIP ViT-B/32,Photo to text,0.793000,0.950000,0.981000,1.000000

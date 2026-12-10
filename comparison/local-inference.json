@@ -1,0 +1,22 @@
+{
+  "gpu": "Quadro P1000",
+  "checkpoint": "resnet18-distilbert-projections.pt",
+  "gallery_images": 6,
+  "queries": 30,
+  "distinct_captions": 6,
+  "median_warm_query_ms": 9.264214502763934,
+  "min_warm_query_ms": 6.688319001113996,
+  "max_warm_query_ms": 12.490918001276441,
+  "peak_torch_allocated_mib": 339.2470703125,
+  "scope": "Model loading, indexing and browser requests excluded from query time. Peak PyTorch allocation covers model loading, indexing and warm queries.",
+  "ranks_in_first_pass": [
+    1,
+    1,
+    3,
+    1,
+    1,
+    1
+  ],
+  "vision_parameters": 11176512,
+  "text_parameters": 66362880
+}

@@ -1,0 +1,22 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "test_images": 1000,
+  "test_captions": 5000,
+  "parameters": 151277313,
+  "encode_seconds": 19.787997269000016,
+  "test": {
+    "photo_to_text": {
+      "R@1": 0.7930000424385071,
+      "R@5": 0.9500000476837158,
+      "R@10": 0.9810000658035278,
+      "median_rank": 1.0
+    },
+    "text_to_photo": {
+      "R@1": 0.587399959564209,
+      "R@5": 0.8343999981880188,
+      "R@10": 0.9003999829292297,
+      "median_rank": 1.0
+    }
+  }
+}

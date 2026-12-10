@@ -1,0 +1,18 @@
+{
+  "id": "khurrambhutto/cs380-flickr30k-image-text-matching",
+  "title": "CS380 Flickr30k Image Text Matching",
+  "code_file": "CS380_Flickr30k.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "hsankesara/flickr-image-dataset",
+    "shtvkumar/karpathy-splits"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}

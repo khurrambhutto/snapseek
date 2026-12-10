@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flickr30k retrieval comparison</title>
+<style>
+  body { color: var(--foreground, #152743); font-family: var(--font-sans, system-ui, sans-serif); margin: 0; }
+  h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  p { margin: 0; font-size: .86rem; color: var(--muted-foreground, #425775); }
+  .legend { display: flex; flex-wrap: wrap; gap: .55rem 1rem; margin: 13px 0; font-size: .8rem; }
+  .legend span::before { content: ''; display: inline-block; margin-right: 6px; width: 9px; height: 9px; border-radius: 2px; background: var(--swatch); }
+  .text { --swatch: var(--chart-1, #254bc4); }
+  .photo { --swatch: var(--chart-2, #128477); }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 4px; margin: 0; }
+  dt { margin-top: 6px; font-size: .86rem; font-weight: 650; }
+  dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 4rem; gap: .45rem; align-items: center; font-variant-numeric: tabular-nums; font-size: .8rem; }
+  .bar { display: block; position: relative; background: var(--secondary, #e3e9f3); height: 12px; border-radius: 3px; overflow: hidden; }
+  .bar::before { content: ''; display: block; height: 100%; width: var(--value); background: var(--swatch); }
+</style>
+</head>
+<body>
+  <main>
+    <h2>Flickr30k test Recall@5</h2>
+    <p>1,000 photos and 5,000 captions</p>
+    <div class="legend"><span class="text">Text to photo</span><span class="photo">Photo to text</span></div>
+    <dl>
+      <dt>Scratch CNN–GRU</dt>
+      <dd><span class="bar text" style="--value:8.04%" aria-label="Text to photo, 8.04%"></span><span>8.04%</span></dd>
+      <dd><span class="bar photo" style="--value:8.30%" aria-label="Photo to text, 8.30%"></span><span>8.30%</span></dd>
+
+      <dt>Frozen ResNet-18 + DistilBERT</dt>
+      <dd><span class="bar text" style="--value:39.42%" aria-label="Text to photo, 39.42%"></span><span>39.42%</span></dd>
+      <dd><span class="bar photo" style="--value:44.90%" aria-label="Photo to text, 44.90%"></span><span>44.90%</span></dd>
+
+      <dt>Fine-tuned ResNet-18 + DistilBERT</dt>
+      <dd><span class="bar text" style="--value:41.84%" aria-label="Text to photo, 41.84%"></span><span>41.84%</span></dd>
+      <dd><span class="bar photo" style="--value:49.50%" aria-label="Photo to text, 49.50%"></span><span>49.50%</span></dd>
+
+      <dt>CLIP ViT-B/32, zero-shot</dt>
+      <dd><span class="bar text" style="--value:83.44%" aria-label="Text to photo, 83.44%"></span><span>83.44%</span></dd>
+      <dd><span class="bar photo" style="--value:95.00%" aria-label="Photo to text, 95.00%"></span><span>95.00%</span></dd>
+    </dl>
+  </main>
+</body>
+</html>
