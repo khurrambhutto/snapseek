@@ -1,6 +1,18 @@
-# Image and text matching
+# SnapSeek
 
-CS380 semester project. Search an unlabelled photo folder with a description such as “a dog jumping over a log.” The app indexes the photo pixels and ranks the five closest matches. The code runs the search on the machine that holds the photos.
+Image and text matching, a CS380 semester project. Search an unlabelled photo folder with a description such as “a dog jumping over a log.” The app indexes the photo pixels and ranks the five closest matches. The code runs the search on the machine that holds the photos.
+
+## Screenshots
+
+The start screen shows a sample of the folder, with similar photos placed near each other.
+
+![SnapSeek start screen with photos scattered around the search box](docs/snapseek-table.jpg)
+
+Results for "a man playing guitar". The best match is circled, and each photo shows its similarity score.
+
+![SnapSeek results showing five photos, with the best match circled in red](docs/snapseek-results.jpg)
+
+The screenshots use photos from the Flickr30k test split.
 
 ## Run the local demo
 
@@ -14,7 +26,7 @@ python wallpaper_search.py /path/to/a/photo-folder \
   --checkpoint comparison/fine-tuned-resnet18-distilbert.pt
 ```
 
-Open [Photo Search](http://127.0.0.1:8765/). Use **Choose folder** to browse folders or paste a folder path, then click **Use this folder**. After indexing completes, type a description and click **Search**. The app includes subfolders and skips unreadable images. The local server binds to `127.0.0.1`, and a caption search uses the index in memory.
+Open [Photo Search](http://127.0.0.1:8765/). Use **Choose folder** to browse folders or paste a folder path, then click **Use this folder**. After indexing completes, up to 40 of the photos lie on the page, with similar photos near each other. Type a description and click **Search** to bring the five closest photos forward. The best match is circled, and clicking another match enlarges it. **Clear** returns to the table. The app includes subfolders and skips unreadable images. The local server binds to `127.0.0.1`, and a caption search uses the index in memory.
 
 For a single search in the terminal, run:
 
@@ -61,7 +73,9 @@ The comparison trains a small CNN and GRU from scratch for 12 epochs, re-evaluat
 | `retrieval_models.py` | Scratch CNN–GRU and transfer model |
 | `compare_models.py` | Comparison training, validation selection, and retrieval metrics |
 | `search_photos.py` | Local model and command-line photo search |
-| `wallpaper_search.py`, `wallpaper_search.html` | Local server, folder picker, indexing progress, and photo results |
+| `wallpaper_search.py`, `wallpaper_search.html` | Local server, photo table layout, folder picker, indexing progress, and photo results |
+| `docs/` | README screenshots |
+| `fonts/` | Familjen Grotesk and its Open Font License, served locally |
 
 Run the focused tests with `python -m pytest -q` after installing `pytest`.
 

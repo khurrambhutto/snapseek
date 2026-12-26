@@ -3,232 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Photo search</title>
+  <title>SnapSeek</title>
   <style>
+    @font-face { font-family: "Familjen Grotesk"; src: url("/font.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
     :root {
       color-scheme: light;
-      --paper: #eef2f8;
-      --surface: #fff;
-      --ink: #17243d;
-      --muted: #4d5e77;
-      --line: #ccd6e6;
-      --blue: #254bc4;
-      --accent-soft: #e2eaff;
-      --matte: #1c2a42;
-      font-family: system-ui, sans-serif;
-      background: var(--paper);
+      --glow: #ffffff;
+      --table: #d9e3ee;
+      --ink: #1c2b4a;
+      --soft: #4b5d7c;
+      --dusk: #1b2a4b;
+      --pencil: #ea3b2e;
+      --settle: cubic-bezier(.2, .85, .25, 1);
+      --stage: 100dvh;
+      font-family: "Familjen Grotesk", system-ui, sans-serif;
+      background: var(--table);
       color: var(--ink);
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body { margin: 0; }
-    main { width: min(100% - 2 * clamp(1rem, 4vw, 3.25rem), 78rem); margin: 0 auto 3rem; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: end;
-      justify-content: space-between;
-      gap: 1.5rem 2rem;
-      padding: clamp(2rem, 7vw, 5rem) 0 1.65rem;
-      border-bottom: 1px solid var(--line);
-    }
-    h1, h2, p { margin: 0; }
-    h1 { font-size: clamp(2.65rem, 8vw, 5.25rem); font-weight: 650; letter-spacing: -.075em; line-height: 1; }
-    h2 { font-size: 1.2rem; letter-spacing: -.02em; }
-    .folder {
-      display: flex;
-      align-items: center;
-      gap: .9rem;
-      min-width: 0;
-    }
-    .folder-details { min-width: 0; max-width: 24rem; }
-    #folder-name { font-weight: 650; overflow-wrap: anywhere; }
-    #folder-count { margin-top: .18rem; color: var(--muted); font-size: .85rem; }
-    .search-area { max-width: 50rem; padding: 1.6rem 0 1.4rem; }
-    label { display: block; margin-bottom: .55rem; font-weight: 650; }
-    .search-controls { display: flex; gap: .55rem; }
-    input, button { min-height: 3rem; border-radius: .45rem; font: inherit; }
-    input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid #a2b0c8;
-      background: var(--surface);
-      padding: .7rem .9rem;
-      color: inherit;
-    }
-    input::placeholder { color: #586b88; }
-    button { border: 1px solid var(--blue); padding: .55rem 1.15rem; background: var(--blue); color: white; font-weight: 650; cursor: pointer; }
-    button:hover:not(:disabled) { background: #193aa5; }
-    #choose-folder { border-color: #a2b0c8; background: var(--surface); color: var(--ink); white-space: nowrap; font-size: .9rem; }
-    #choose-folder:hover:not(:disabled) { background: var(--accent-soft); }
-    dialog { width: min(100% - 2rem, 37rem); max-height: calc(100% - 2rem); padding: 1.25rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); color: var(--ink); }
-    dialog::backdrop { background: rgb(23 36 61 / .55); }
-    #picker-heading { margin-bottom: 1rem; font-size: 1.45rem; }
-    .picker-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 .5rem; }
-    .picker-actions button, #cancel-picker { min-height: 2.5rem; border-color: #a2b0c8; background: var(--surface); color: var(--ink); }
-    .picker-actions button:hover:not(:disabled), #cancel-picker:hover { background: var(--accent-soft); }
-    #directory-list { display: grid; align-content: start; max-height: min(35vh, 16rem); overflow: auto; border: 1px solid var(--line); border-radius: .35rem; }
-    #directory-list:empty { display: none; }
-    #directory-list button { min-height: 2.65rem; border: 0; border-radius: 0; background: var(--surface); color: var(--ink); text-align: left; overflow-wrap: anywhere; }
-    #directory-list button + button { border-top: 1px solid var(--line); }
-    #directory-list button:hover:not(:disabled) { background: var(--accent-soft); }
-    #directory-list button:focus-visible { outline-offset: -2px; }
-    #picker-status { min-height: 1.3rem; color: var(--muted); font-size: .9rem; }
-    .picker-footer { display: flex; flex-wrap: wrap; justify-content: end; gap: .6rem; margin-top: 1rem; }
-    button:disabled { opacity: .65; cursor: wait; }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-    #status { min-height: 1.3rem; margin-top: .7rem; color: var(--muted); font-size: .92rem; }
-    #status:empty { min-height: 0; margin: 0; }
-    #status.error { color: #9b2842; }
-    #status.announcement { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .indexing {
-      display: grid;
-      gap: .5rem;
-      margin-top: .7rem;
-      padding: .9rem 1rem 1rem;
-      border-left: 3px solid var(--blue);
-      background: var(--accent-soft);
-    }
-    .index-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; }
-    #index-folder { font-weight: 650; overflow-wrap: anywhere; }
-    #index-count, #index-skipped { color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
-    progress { width: 100%; height: .6rem; accent-color: var(--blue); }
-    progress[value] { appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: #c5d2ef; }
-    progress[value]::-webkit-progress-bar { background: #c5d2ef; }
-    progress[value]::-webkit-progress-value { background: var(--blue); }
-    progress[value]::-moz-progress-bar { background: var(--blue); }
-    .result-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: .65rem; }
-    #result-count { color: var(--muted); font-size: .85rem; }
-    #results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; padding: 0; margin: 0; list-style: none; }
-    #results.featured { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .featured li:first-child { grid-column: span 2; grid-row: span 2; }
-    li { min-width: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: .33rem; overflow: hidden; }
-    .photo { position: relative; flex: 1; min-height: 0; aspect-ratio: 16 / 10; background: var(--matte); }
-    .featured li:first-child .photo { aspect-ratio: auto; }
-    .photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
-    .rank { position: absolute; top: .5rem; left: .5rem; min-width: 1.65rem; padding: .23rem .4rem; border-radius: .22rem; background: #17243d; color: white; text-align: center; font-size: .8rem; font-weight: 700; }
-    .details { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem .6rem; padding: .55rem .65rem; font-size: .84rem; }
-    .name { min-width: 0; overflow-wrap: anywhere; }
-    .score { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    @media (max-width: 760px) {
-      #results, #results.featured { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .featured li:first-child { grid-row: auto; }
-      .featured li:first-child .photo { aspect-ratio: 16 / 10; }
-    }
-    @media (max-width: 440px) {
-      #results, #results.featured { grid-template-columns: minmax(0, 1fr); }
-      .featured li:first-child { grid-column: auto; }
-      .search-controls button { padding-inline: .85rem; }
+    h1, h2, p, ol { margin: 0; padding: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    :focus-visible { outline: 3px solid var(--pencil); outline-offset: 3px; }
+
+    /* The table: lit from below, and dimmed while matches are on show. */
+    #stage { position: relative; min-height: var(--stage); overflow: hidden; isolation: isolate;
+      background: radial-gradient(ellipse 75% 70% at 50% 46%, var(--glow) 15%, #edf3f9 55%, var(--table) 100%); }
+    #stage::before { content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .8s ease;
+      background: radial-gradient(ellipse 65% 60% at 42% 55%, #3f5c92 0%, #2a3f6c 45%, var(--dusk) 100%); }
+    .found #stage::before { opacity: 1; }
+
+    header { position: absolute; inset: 0 0 auto; z-index: 6; display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding: 1.1rem clamp(1rem, 3vw, 2rem); transition: color .6s; }
+    .wordmark { font-size: 1.3rem; font-weight: 700; letter-spacing: -.03em; }
+    #choose-folder { min-width: 0; min-height: 2.75rem; display: flex; align-items: baseline; gap: .55rem; padding: .6rem .9rem; border: 0; border-radius: .6rem;
+      background: rgb(255 255 255 / .75); transition: background .3s; }
+    #choose-folder:hover:not(:disabled) { background: #fff; }
+    #folder-name { font-weight: 600; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #folder-count { color: var(--soft); font-size: .9rem; white-space: nowrap; }
+    .found header, .found .ask { color: #fff; }
+    .found #choose-folder { background: rgb(255 255 255 / .14); }
+    .found #choose-folder:hover:not(:disabled) { background: rgb(255 255 255 / .24); }
+    .found #folder-count { color: #d3def2; }
+
+    .ask { position: absolute; z-index: 5; left: 50%; top: calc(var(--stage) * .5); width: min(100% - 2rem, 42rem);
+      transform: translate(-50%, -50%); transition: top .8s var(--settle), transform .8s var(--settle), color .6s; }
+    .ask h1 { text-align: center; font-size: clamp(2.2rem, 5.6vw, 3.9rem); font-weight: 600; letter-spacing: -.045em; line-height: 1; text-wrap: balance;
+      max-height: 9rem; padding-bottom: 1.5rem; transition: opacity .3s, max-height .7s var(--settle), padding .7s var(--settle); }
+    .field { display: flex; gap: .4rem; padding: .45rem; border-radius: 1.05rem; background: #fff; color: var(--ink);
+      box-shadow: 0 1px 2px rgb(28 43 74 / .16), 0 18px 44px -12px rgb(28 43 74 / .32); }
+    .field:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .found .field:focus-within { outline-color: #fff; }
+    #caption { flex: 1; min-width: 0; height: 3.4rem; padding: 0 .9rem; border: 0; outline: 0; background: none; font-size: clamp(1.05rem, 2.4vw, 1.35rem); transition: height .6s var(--settle); }
+    #caption::placeholder { color: #63738e; opacity: 1; }
+    #caption::-webkit-search-cancel-button { display: none; }
+    .field button { border: 0; border-radius: .7rem; padding: 0 1.25rem; font-weight: 600; }
+    #go { background: var(--ink); color: #fff; }
+    #go:hover:not(:disabled) { background: #2d4371; }
+    #clear { background: none; color: var(--soft); padding-inline: .8rem; }
+    #clear:hover { color: var(--ink); }
+    #status { min-height: 1.5rem; margin-top: .8rem; text-align: center; color: var(--soft); }
+    #status.error { color: #a31d13; font-weight: 600; }
+    .found #status { color: #dbe5f7; }
+    .found #status.error { color: #ffc2ba; }
+    .found .ask { top: 4.6rem; transform: translate(-50%, 0); }
+    .found .ask h1 { opacity: 0; max-height: 0; padding: 0; overflow: hidden; }
+    .found #caption { height: 2.75rem; }
+
+    /* Photos. Drawn at full size and scaled down on the table, so they stay sharp when they rise. */
+    .print { position: absolute; left: 0; top: 0; z-index: 0; padding: 0; border: 0; border-radius: 5px; background: #c3cfde; opacity: 0;
+      box-shadow: 0 3px 8px rgb(28 43 74 / .3), 0 26px 60px -8px rgb(28 43 74 / .4);
+      transition: transform .95s var(--settle), opacity .6s ease; transition-delay: var(--wait, 0ms); will-change: transform; }
+    .print img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+    .print.placed { opacity: 1; }
+    .found .print:not(.match) { opacity: .1; }
+    .print.match { z-index: 3; opacity: 1; box-shadow: 0 2px 6px rgb(8 16 36 / .4), 0 24px 60px rgb(8 16 36 / .5); }
+    .print.match.main { z-index: 4; }
+
+    #results { list-style: none; }
+    #results li { position: absolute; z-index: 4; display: flex; justify-content: space-between; gap: .75rem; padding-top: .55rem; color: #fff; font-size: .92rem;
+      opacity: 0; animation: appear .5s .75s forwards; }
+    #results .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #results .score { color: #d3def2; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #results .best { font-weight: 600; }
+    @keyframes appear { to { opacity: 1; } }
+
+    #pencil { position: absolute; z-index: 5; overflow: visible; pointer-events: none; }
+    #pencil path { fill: none; stroke: var(--pencil); stroke-width: 5.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+      animation: draw .75s .95s cubic-bezier(.5, .1, .3, 1) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+
+    /* Indexing: a scanner light crosses the table as photos are read. */
+    #scan { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    #scan::before { content: ""; position: absolute; inset: 0; width: 100%; transform-origin: left; transform: scaleX(var(--done, 0));
+      background: linear-gradient(90deg, rgb(120 165 235 / .05), rgb(120 165 235 / .35)); transition: transform .3s linear; }
+    #scan::after { content: ""; position: absolute; inset: 0 auto 0 calc(var(--done, 0) * 100%); width: 4px; margin-left: -2px; background: #fff;
+      box-shadow: 0 0 26px 9px rgb(110 160 240 / .75); transition: left .3s linear; }
+
+    dialog { width: min(100% - 2rem, 34rem); max-height: calc(100% - 2rem); padding: 1.5rem; border: 0; border-radius: 1.05rem; background: #fff; color: var(--ink);
+      box-shadow: 0 30px 80px rgb(28 43 74 / .45); }
+    dialog::backdrop { background: rgb(27 42 75 / .6); }
+    dialog h2 { margin-bottom: 1.1rem; font-size: 1.6rem; font-weight: 600; letter-spacing: -.03em; }
+    dialog label { display: block; margin-bottom: .4rem; font-weight: 600; }
+    dialog button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .6rem; background: #e6edf5; font-weight: 600; }
+    dialog button:hover:not(:disabled) { background: #d5e0ec; }
+    dialog button:disabled { opacity: .55; }
+    .path-row, .picker-actions, .picker-footer { display: flex; gap: .5rem; }
+    #folder-path { flex: 1; min-width: 0; height: 2.75rem; padding: 0 .8rem; border: 1px solid #8495b0; border-radius: .6rem; background: #fff; }
+    .picker-actions { margin: .7rem 0; }
+    #directory-list { display: grid; align-content: start; max-height: 15rem; overflow: auto; }
+    #directory-list button { flex: none; padding: 0 .8rem; border-radius: .4rem; background: none; font-weight: 400; text-align: left; overflow-wrap: anywhere; }
+    #directory-list button:hover { background: #e6edf5; }
+    #directory-list button:focus-visible { outline-offset: -3px; }
+    #picker-status { color: var(--soft); }
+    .picker-footer { justify-content: end; margin-top: 1.1rem; }
+    dialog #use-folder { background: var(--ink); color: #fff; }
+    dialog #use-folder:hover:not(:disabled) { background: #2d4371; }
+
+    @media (max-width: 560px) {
+      .field button { padding-inline: .95rem; }
+      #clear { padding-inline: .4rem; }
+      #folder-name { max-width: 7rem; }
     }
     @media (prefers-reduced-motion: reduce) {
-      progress:indeterminate { display: none; }
+      *, *::before, *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
     }
   </style>
 </head>
 <body>
-  <main>
+  <main id="stage">
     <header>
-      <h1>Photo search</h1>
-      <div class="folder">
-        <button id="choose-folder" type="button">Choose folder</button>
-        <div class="folder-details" aria-label="Current photo folder">
-          <p id="folder-name"></p>
-          <p id="folder-count"></p>
-        </div>
-      </div>
+      <p class="wordmark">SnapSeek</p>
+      <button id="choose-folder" type="button" aria-label="Choose photo folder">
+        <span id="folder-name">Choose folder</span>
+        <span id="folder-count"></span>
+      </button>
     </header>
 
-    <dialog id="folder-picker" aria-labelledby="picker-heading">
-      <h2 id="picker-heading">Choose a photo folder</h2>
-      <form id="directory-form">
-        <label for="folder-path">Folder path</label>
-        <div class="search-controls">
-          <input id="folder-path" type="text" autocomplete="off" spellcheck="false" required>
-          <button id="open-folder" type="submit">Open</button>
-        </div>
-      </form>
-      <div class="picker-actions">
-        <button id="parent-folder" type="button">Up</button>
-        <button id="home-folder" type="button">Home</button>
-      </div>
-      <p id="picker-status" role="status"></p>
-      <div id="directory-list" role="group" aria-label="Subfolders"></div>
-      <div class="picker-footer">
-        <button id="cancel-picker" type="button">Cancel</button>
-        <button id="use-folder" type="button">Use this folder</button>
-      </div>
-    </dialog>
+    <div id="scan" hidden></div>
 
-    <section class="search-area" aria-label="Search photos">
-      <form id="search">
-        <label for="caption">Describe the photo you want to find</label>
-        <div class="search-controls">
-          <input id="caption" name="caption" type="search" placeholder="A mountain under a blue sky" maxlength="500" required>
-          <button type="submit">Search</button>
-        </div>
-      </form>
+    <form id="search" class="ask">
+      <h1><label for="caption">What was in the photo?</label></h1>
+      <div class="field">
+        <input id="caption" name="caption" type="search" placeholder="A dog jumping over a log" maxlength="500" autocomplete="off" required>
+        <button id="clear" type="button" hidden>Clear</button>
+        <button id="go" type="submit">Search</button>
+      </div>
       <p id="status" role="status"></p>
-      <div id="indexing" class="indexing" hidden>
-        <div class="index-heading">
-          <p id="index-folder"></p>
-          <p id="index-count"></p>
-        </div>
-        <progress id="index-bar" aria-label="Photo indexing progress" aria-describedby="index-count"></progress>
-        <p id="index-skipped" hidden></p>
-      </div>
-    </section>
+    </form>
 
-    <section id="matches" aria-labelledby="match-heading" hidden>
-      <div class="result-heading">
-        <h2 id="match-heading">Best matches</h2>
-        <p id="result-count"></p>
-      </div>
-      <ol id="results"></ol>
-    </section>
+    <div id="prints"></div>
+    <ol id="results" aria-label="Closest photos"></ol>
+    <svg id="pencil" aria-hidden="true" hidden><path pathLength="1"/></svg>
   </main>
+
+  <dialog id="folder-picker" aria-labelledby="picker-heading">
+    <h2 id="picker-heading">Choose a photo folder</h2>
+    <form id="directory-form">
+      <label for="folder-path">Folder path</label>
+      <div class="path-row">
+        <input id="folder-path" type="text" autocomplete="off" spellcheck="false" required>
+        <button id="open-folder" type="submit">Open</button>
+      </div>
+    </form>
+    <div class="picker-actions">
+      <button id="parent-folder" type="button">Up</button>
+      <button id="home-folder" type="button">Home</button>
+    </div>
+    <p id="picker-status" role="status"></p>
+    <div id="directory-list" role="group" aria-label="Subfolders"></div>
+    <div class="picker-footer">
+      <button id="cancel-picker" type="button">Cancel</button>
+      <button id="use-folder" type="button">Use this folder</button>
+    </div>
+  </dialog>
+
   <script>
-    const form = document.querySelector('#search');
-    const caption = document.querySelector('#caption');
-    const searchButton = form.querySelector('button');
-    const folderButton = document.querySelector('#choose-folder');
-    const picker = document.querySelector('#folder-picker');
-    const directoryForm = document.querySelector('#directory-form');
-    const folderPath = document.querySelector('#folder-path');
-    const openFolder = document.querySelector('#open-folder');
-    const parentFolder = document.querySelector('#parent-folder');
-    const homeFolder = document.querySelector('#home-folder');
-    const directoryList = document.querySelector('#directory-list');
-    const pickerStatus = document.querySelector('#picker-status');
-    const useFolder = document.querySelector('#use-folder');
-    const folderName = document.querySelector('#folder-name');
-    const folderCount = document.querySelector('#folder-count');
-    const statusMessage = document.querySelector('#status');
-    const indexing = document.querySelector('#indexing');
-    const indexFolder = document.querySelector('#index-folder');
-    const indexCount = document.querySelector('#index-count');
-    const indexBar = document.querySelector('#index-bar');
-    const indexSkipped = document.querySelector('#index-skipped');
-    const matchSection = document.querySelector('#matches');
-    const resultCount = document.querySelector('#result-count');
-    const results = document.querySelector('#results');
+    const $ = selector => document.querySelector(selector);
+    const stage = $('#stage');
+    const form = $('#search');
+    const caption = $('#caption');
+    const searchButton = $('#go');
+    const clearButton = $('#clear');
+    const statusMessage = $('#status');
+    const prints = $('#prints');
+    const results = $('#results');
+    const pencil = $('#pencil');
+    const scan = $('#scan');
+    const folderButton = $('#choose-folder');
+    const picker = $('#folder-picker');
+    const directoryForm = $('#directory-form');
+    const folderPath = $('#folder-path');
+    const openFolder = $('#open-folder');
+    const parentFolder = $('#parent-folder');
+    const homeFolder = $('#home-folder');
+    const directoryList = $('#directory-list');
+    const pickerStatus = $('#picker-status');
+    const useFolder = $('#use-folder');
+    const FULL = 640; // Longest side of a photo before scaling.
     let directoryRequest;
     let parentPath;
     let currentFolder = '~';
+    let table = [];   // Photos lying on the table.
+    let matches = []; // Photos raised by the last search, best first.
+    let slots = [];   // slots[i] is the match shown in position i. Position 0 is the large one.
 
     const number = new Intl.NumberFormat();
-    function photoCount(count) {
-      return `${number.format(count)} ${count === 1 ? 'photo' : 'photos'}`;
-    }
-
-    function folderLabel(path) {
-      return path.split('/').at(-1) || path;
-    }
+    const photoCount = count => `${number.format(count)} ${count === 1 ? 'photo' : 'photos'}`;
+    const folderLabel = path => path.split('/').at(-1) || path;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
     function showFolder(data) {
       currentFolder = data.folder;
-      folderName.textContent = folderLabel(data.folder);
-      folderName.title = data.folder;
-      folderCount.textContent = photoCount(data.photo_count);
+      $('#folder-name').textContent = folderLabel(data.folder);
+      $('#folder-count').textContent = photoCount(data.photo_count);
+      folderButton.title = data.folder;
+      folderButton.setAttribute('aria-label', `Choose photo folder. Current folder: ${folderLabel(data.folder)}, ${photoCount(data.photo_count)}`);
     }
 
     function setBusy(busy) {
@@ -239,7 +232,6 @@
     function setStatus(message, error = false) {
       if (statusMessage.textContent !== message) statusMessage.textContent = message;
       statusMessage.classList.toggle('error', error);
-      statusMessage.classList.remove('announcement');
     }
 
     async function request(path, body, signal) {
@@ -261,23 +253,277 @@
         : error.message, true);
     }
 
+    // Photos
+
+    async function makePrint(photo) {
+      const element = document.createElement('button');
+      element.type = 'button';
+      element.className = 'print';
+      element.disabled = true;
+      const image = new Image();
+      image.alt = '';
+      image.src = photo.url;
+      element.append(image);
+      const print = { ...photo, element, width: FULL, height: FULL * .7, tilt: Math.random() * 14 - 7 };
+      try {
+        await image.decode();
+        const scale = FULL / Math.max(image.naturalWidth, image.naturalHeight);
+        print.width = image.naturalWidth * scale;
+        print.height = image.naturalHeight * scale;
+      } catch {
+        print.missing = true;
+      }
+      element.style.width = `${print.width}px`;
+      element.style.height = `${print.height}px`;
+      element.addEventListener('click', () => enlarge(print));
+      return print;
+    }
+
+    function move(print, x, y, scale, tilt, wait = 0) {
+      print.element.style.setProperty('--wait', `${wait}ms`);
+      print.element.style.transform =
+        `translate(${x - print.width / 2}px, ${y - print.height / 2}px) rotate(${tilt}deg) scale(${scale})`;
+    }
+
+    // Start from the model's layout, then nudge photos apart and clear of the search box.
+    function arrangeTable() {
+      const width = stage.clientWidth;
+      const height = parseFloat(getComputedStyle(stage).minHeight);
+      const shown = table.slice(0, clamp(Math.round(width * height / 24000), 10, table.length));
+      const size = clamp(Math.sqrt(width * height / Math.max(shown.length, 1)) * .92, 92, 200);
+      const byX = [...shown].sort((a, b) => a.x - b.x);
+      const byY = [...shown].sort((a, b) => a.y - b.y);
+      const last = Math.max(shown.length - 1, 1);
+      const top = 72 + size * .42;
+      const points = shown.map(print => ({
+        x: byX.indexOf(print) / last * width,
+        y: top + byY.indexOf(print) / last * (height - top),
+      }));
+      const boxWidth = Math.min(width - 32, 672);
+      const box = {
+        left: (width - boxWidth) / 2 - size * .52, right: (width + boxWidth) / 2 + size * .52,
+        top: height / 2 - 120 - size * .34, bottom: height / 2 + 100 + size * .34,
+      };
+      for (let step = 0; step < 160; step++) {
+        for (let i = 0; i < points.length; i++) {
+          for (let j = i + 1; j < points.length; j++) {
+            const a = points[i], b = points[j];
+            const dx = b.x - a.x || .1, dy = b.y - a.y || .1;
+            const distance = Math.hypot(dx, dy);
+            if (distance >= size) continue;
+            const push = (size - distance) / distance * .25;
+            a.x -= dx * push; a.y -= dy * push;
+            b.x += dx * push; b.y += dy * push;
+          }
+        }
+        for (const point of points) {
+          if (point.x > box.left && point.x < box.right && point.y > box.top && point.y < box.bottom) {
+            const exits = [
+              { gap: point.y - box.top, y: box.top }, { gap: box.bottom - point.y, y: box.bottom },
+            ];
+            if (box.left > size * .3) {
+              exits.push({ gap: point.x - box.left, x: box.left }, { gap: box.right - point.x, x: box.right });
+            }
+            const exit = exits.reduce((best, next) => next.gap < best.gap ? next : best);
+            point.x = exit.x ?? point.x;
+            point.y = exit.y ?? point.y;
+          }
+          point.x = clamp(point.x, size * .3, width - size * .3);
+          point.y = clamp(point.y, top, height - size * .2);
+        }
+      }
+      for (const print of table) print.home = null;
+      shown.forEach((print, i) => { print.home = { ...points[i], scale: size / FULL }; });
+    }
+
+    function layTable(stagger = 0) {
+      table.forEach((print, i) => {
+        if (matches.includes(print)) return;
+        print.element.classList.toggle('placed', Boolean(print.home) && !print.missing);
+        if (print.home) move(print, print.home.x, print.home.y, print.home.scale, print.tilt, i * stagger);
+      });
+    }
+
+    async function loadTable() {
+      const { photos } = await request('/table');
+      const loaded = await Promise.all(photos.map(makePrint));
+      for (const print of table) print.element.remove();
+      // Mix the order so a small screen still shows a spread of photos.
+      table = loaded.filter(print => !print.missing).sort(() => Math.random() - .5);
+      arrangeTable();
+      for (const print of table) {
+        prints.append(print.element);
+        if (print.home) move(print, print.home.x, print.home.y - 40, print.home.scale * 1.7, print.tilt * 2.5);
+      }
+      stage.getBoundingClientRect();
+      layTable(22);
+    }
+
+    // Matches
+
+    function matchFrames() {
+      const width = stage.clientWidth;
+      const minimum = parseFloat(getComputedStyle(stage).minHeight);
+      const gutter = clamp(width * .035, 16, 44);
+      const top = 212, label = 38;
+      const frames = [];
+      const extra = slots.length - 1;
+      let height = minimum;
+      if (width >= 700) {
+        const total = Math.min(width - gutter * 2, 1320);
+        const left = (width - total) / 2;
+        const room = Math.max(minimum - top - 26, 380);
+        const large = extra ? total * .54 : total;
+        frames.push([left, top, large, room - label]);
+        const cellWidth = (total - large - gutter * 2) / 2;
+        const rows = Math.ceil(extra / 2);
+        const cellHeight = (room - (rows - 1) * 18) / rows;
+        for (let i = 0; i < extra; i++) {
+          frames.push([left + large + gutter + (i % 2) * (cellWidth + gutter), top + Math.floor(i / 2) * (cellHeight + 18), cellWidth, cellHeight - label]);
+        }
+        height = Math.max(minimum, top + room + 26);
+      } else {
+        const total = width - gutter * 2;
+        const large = total * .8, cell = (total - 16) / 2, cellHeight = cell * .85;
+        frames.push([gutter, top, total, large]);
+        for (let i = 0; i < extra; i++) {
+          frames.push([gutter + (i % 2) * (cell + 16), top + large + label + 20 + Math.floor(i / 2) * (cellHeight + label + 14), cell, cellHeight]);
+        }
+        height = Math.max(minimum, top + large + label + 20 + Math.ceil(extra / 2) * (cellHeight + label + 14) + 20);
+      }
+      return { frames, height };
+    }
+
+    function layMatches(stagger = 0) {
+      const { frames, height } = matchFrames();
+      stage.style.height = `${height}px`;
+      results.replaceChildren();
+      const rows = slots.map((print, i) => {
+        const [left, top, width, room] = frames[i];
+        const scale = Math.min(width / print.width, room / print.height);
+        const w = print.width * scale, h = print.height * scale;
+        const x = left + width / 2, y = top + room / 2;
+        move(print, x, y, scale, 0, i * stagger);
+        print.element.classList.toggle('main', i === 0);
+        const rank = matches.indexOf(print);
+        const item = document.createElement('li');
+        item.classList.toggle('best', rank === 0);
+        item.style.cssText = `left:${x - w / 2}px;top:${y + h / 2 + (rank === 0 ? 10 : 0)}px;width:${w}px`;
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = rank === 0 && w > 300 ? `Best match: ${print.name}` : print.name;
+        name.title = print.name;
+        const score = document.createElement('span');
+        score.className = 'score';
+        score.textContent = print.score.toFixed(2);
+        score.title = 'Similarity score';
+        score.setAttribute('aria-label', `similarity ${print.score.toFixed(2)}`);
+        item.append(name, score);
+        if (rank === 0) circle(x - w / 2, y - h / 2, w, h);
+        return { rank, item };
+      });
+      results.append(...rows.sort((a, b) => a.rank - b.rank).map(row => row.item));
+    }
+
+    // One loose loop, slightly past a full turn, like a grease pencil on a contact sheet.
+    function circle(left, top, width, height) {
+      const pad = 9, points = [];
+      for (let i = 0; i <= 90; i++) {
+        const turn = i / 90;
+        const angle = -2.2 + turn * Math.PI * 2.1;
+        const drift = pad + 5 * Math.sin(angle * 2 + 1) + turn * 6 - 3;
+        const corner = value => Math.sign(value) * Math.abs(value) ** .24;
+        points.push([
+          width / 2 + corner(Math.cos(angle)) * (width / 2 + drift),
+          height / 2 + corner(Math.sin(angle)) * (height / 2 + drift),
+        ]);
+      }
+      const line = points.map(point => point.map(value => value.toFixed(1)).join(' '));
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('pathLength', '1');
+      path.setAttribute('d', `M${line.join('L')}`);
+      path.setAttribute('stroke-linejoin', 'round');
+      pencil.replaceChildren(path);
+      pencil.setAttribute('width', width);
+      pencil.setAttribute('height', height);
+      pencil.style.left = `${left}px`;
+      pencil.style.top = `${top}px`;
+      pencil.removeAttribute('hidden');
+    }
+
+    function enlarge(print) {
+      const from = slots.indexOf(print);
+      if (from < 1) return;
+      [slots[0], slots[from]] = [slots[from], slots[0]];
+      layMatches();
+    }
+
+    function returnMatches() {
+      for (const print of matches) {
+        print.element.classList.remove('match', 'main');
+        print.element.disabled = true;
+        print.element.removeAttribute('aria-label');
+        if (!table.includes(print)) {
+          print.element.classList.remove('placed');
+          setTimeout(() => { if (!matches.includes(print)) print.element.remove(); }, 700);
+        }
+      }
+      matches = [];
+      slots = [];
+      results.replaceChildren();
+      pencil.setAttribute('hidden', '');
+    }
+
+    async function showMatches(data) {
+      const width = stage.clientWidth;
+      const raised = await Promise.all(data.matches.map(async match => {
+        const known = [...table, ...matches].find(print => print.url === match.url);
+        if (known) return Object.assign(known, match);
+        const print = await makePrint(match);
+        move(print, Math.random() * width, stage.clientHeight * (.3 + Math.random() * .6), .18, print.tilt);
+        prints.append(print.element);
+        return print;
+      }));
+      returnMatches();
+      stage.getBoundingClientRect();
+      matches = raised;
+      slots = [...raised];
+      matches.forEach((print, i) => {
+        print.element.classList.add('match');
+        print.element.disabled = false;
+        print.element.setAttribute('aria-label', `Enlarge match ${i + 1}, ${print.name}`);
+        if (!print.element.isConnected) prints.append(print.element);
+      });
+      document.body.classList.add('found');
+      clearButton.hidden = false;
+      layTable();
+      layMatches(75);
+    }
+
+    function clearSearch() {
+      if (!document.body.classList.contains('found')) return;
+      document.body.classList.remove('found');
+      clearButton.hidden = true;
+      returnMatches();
+      stage.style.height = '';
+      arrangeTable();
+      layTable();
+      caption.value = '';
+      setStatus('');
+      caption.focus();
+    }
+
+    // Indexing
+
     function showProgress(progress) {
-      indexing.hidden = false;
-      indexFolder.textContent = folderLabel(progress.folder);
+      scan.hidden = false;
       if (progress.total === null) {
         setStatus('Looking for photos…');
-        indexBar.removeAttribute('value');
-        indexCount.textContent = '';
-        indexSkipped.hidden = true;
         return;
       }
-      setStatus('Indexing photos…');
-      indexBar.max = progress.total || 1;
-      indexBar.value = progress.checked;
-      indexCount.textContent = `${number.format(progress.checked)} of ${photoCount(progress.total)} checked`;
+      scan.style.setProperty('--done', progress.checked / (progress.total || 1));
       const skipped = progress.checked - progress.indexed;
-      indexSkipped.hidden = skipped === 0;
-      indexSkipped.textContent = `${photoCount(skipped)} skipped`;
+      setStatus(`Reading ${number.format(progress.checked)} of ${photoCount(progress.total)}${skipped ? `, ${number.format(skipped)} unreadable` : ''}`);
     }
 
     function watchProgress() {
@@ -298,51 +544,25 @@
       return () => {
         active = false;
         clearTimeout(timer);
-        indexing.hidden = true;
+        scan.hidden = true;
+        scan.style.removeProperty('--done');
       };
     }
 
-    function showMatches(data) {
-      for (const [index, match] of data.matches.entries()) {
-        const item = document.createElement('li');
-        const photo = document.createElement('div');
-        photo.className = 'photo';
-        const image = document.createElement('img');
-        image.src = match.url;
-        image.alt = '';
-        const rank = document.createElement('span');
-        rank.className = 'rank';
-        rank.setAttribute('aria-hidden', 'true');
-        rank.textContent = index + 1;
-        photo.append(image, rank);
-
-        const details = document.createElement('div');
-        details.className = 'details';
-        const name = document.createElement('span');
-        name.className = 'name';
-        name.textContent = match.name;
-        const score = document.createElement('span');
-        score.className = 'score';
-        score.textContent = `Similarity ${match.score.toFixed(2)}`;
-        details.append(name, score);
-        item.append(photo, details);
-        results.append(item);
+    async function start() {
+      setBusy(true);
+      const stopProgress = watchProgress();
+      try {
+        showFolder(await request('/folder'));
+        setStatus('');
+        await loadTable();
+      } catch (error) {
+        showError(error);
+      } finally {
+        stopProgress();
+        setBusy(false);
       }
-
-      results.classList.toggle('featured', data.matches.length === 5);
-      resultCount.textContent = `${data.matches.length} of ${photoCount(data.photo_count)}`;
-      matchSection.hidden = false;
     }
-
-    setBusy(true);
-    const stopInitialProgress = watchProgress();
-    request('/folder').then(data => {
-      showFolder(data);
-      setStatus('');
-    }).catch(showError).finally(() => {
-      stopInitialProgress();
-      setBusy(false);
-    });
 
     async function browseFolder(path) {
       directoryRequest?.abort();
@@ -396,17 +616,19 @@
       if (!folderPath.reportValidity()) return;
       const selected = folderPath.value;
       picker.close();
+      clearSearch();
       setBusy(true);
       setStatus('Opening photo folder…');
+      for (const print of table) print.element.classList.remove('placed');
       const stopProgress = watchProgress();
       try {
         const data = await request('/choose-folder', { folder: selected });
         showFolder(data);
-        matchSection.hidden = true;
-        results.replaceChildren();
-        setStatus(`${photoCount(data.photo_count)} indexed. Ready to search.`);
+        await loadTable();
+        setStatus(`${photoCount(data.photo_count)} ready to search`);
         caption.focus();
       } catch (error) {
+        layTable();
         showError(error);
       } finally {
         stopProgress();
@@ -414,7 +636,7 @@
       }
     });
 
-    form.addEventListener('submit', async (event) => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       if (searchButton.disabled) return;
       const query = caption.value.trim();
@@ -423,23 +645,40 @@
         caption.focus();
         return;
       }
-
       setBusy(true);
-      matchSection.hidden = true;
-      results.replaceChildren();
       setStatus('Searching your photos…');
       try {
         const data = await request('/search', { caption: query });
         showFolder(data);
-        showMatches(data);
-        setStatus(`${data.matches.length} best matches found.`);
-        statusMessage.classList.add('announcement');
+        await showMatches(data);
+        setStatus(`Closest ${data.matches.length} of ${photoCount(data.photo_count)}`);
       } catch (error) {
         showError(error);
       } finally {
         setBusy(false);
       }
     });
+
+    clearButton.addEventListener('click', clearSearch);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !picker.open) clearSearch();
+    });
+
+    let resizeTimer;
+    let lastWidth = stage.clientWidth;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        // Phone keyboards change only the height, so leave the photos where they are.
+        if (stage.clientWidth === lastWidth && stage.clientWidth < 700) return;
+        lastWidth = stage.clientWidth;
+        arrangeTable();
+        layTable();
+        if (matches.length) layMatches();
+      }, 150);
+    });
+
+    start();
   </script>
 </body>
 </html>

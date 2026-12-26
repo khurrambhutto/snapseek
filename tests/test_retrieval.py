@@ -6,6 +6,7 @@ from torchvision.transforms import Compose, Resize, ToTensor
 
 from compare_models import metrics
 from search_photos import PhotoSearch
+from wallpaper_search import table_positions
 
 
 def test_retrieval_counts_any_of_five_captions():
@@ -44,3 +45,14 @@ def test_index_keeps_valid_paths_and_previous_folder(tmp_path):
         index.set_folder(tmp_path / "empty")
     assert index.paths == [valid]
     torch.testing.assert_close(index.image_vectors, vectors)
+
+
+def test_table_places_similar_photos_together():
+    vectors = torch.tensor([[1., 0., 0.], [.99, .01, 0.], [0., 1., 0.], [0., .99, .01]])
+    points = {number: torch.tensor([x, y]) for number, x, y in table_positions(vectors)}
+
+    assert set(points) == {0, 1, 2, 3}
+    assert all(0 <= value <= 1 for point in points.values() for value in point.tolist())
+    assert abs(points[0][0] - points[1][0]) < abs(points[0][0] - points[2][0])
+    assert [row[0] for row in table_positions(vectors, limit=2)] == [0, 2]
+    assert len(table_positions(vectors[:1])) == 1

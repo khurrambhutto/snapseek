@@ -12,6 +12,27 @@ from search_photos import CHECKPOINT, PhotoSearch
 
 
 PAGE = Path(__file__).with_name("wallpaper_search.html")
+FONT = Path(__file__).with_name("fonts") / "familjen-grotesk.woff2"
+TABLE_PHOTOS = 40
+
+
+def table_positions(vectors: torch.Tensor, limit: int = TABLE_PHOTOS) -> list[tuple[int, float, float]]:
+    """Pick evenly spaced photos and place them so similar photos sit close together.
+
+    The two strongest principal components of the photo vectors become x and y,
+    each scaled to the range 0 to 1. Returns (photo number, x, y) rows.
+    """
+    count = min(limit, len(vectors))
+    numbers = [i * len(vectors) // count for i in range(count)]
+    if count < 3:
+        return [(number, (i + 1) / (count + 1), 0.5) for i, number in enumerate(numbers)]
+    sample = vectors[numbers].float().cpu()
+    centred = sample - sample.mean(dim=0)
+    _, _, components = torch.linalg.svd(centred, full_matrices=False)
+    points = centred @ components[:2].T
+    low, high = points.min(dim=0).values, points.max(dim=0).values
+    points = (points - low) / (high - low).clamp_min(1e-6)
+    return [(number, x, y) for number, (x, y) in zip(numbers, points.tolist())]
 
 
 def serve(folder: Path, port: int, checkpoint: Path = CHECKPOINT) -> None:
@@ -24,6 +45,7 @@ def serve(folder: Path, port: int, checkpoint: Path = CHECKPOINT) -> None:
     progress_lock = Lock()
     reindex_lock = Lock()
     page = PAGE.read_bytes()
+    font = FONT.read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
         def send_content(self, status: int, content_type: str, body: bytes) -> None:
@@ -56,6 +78,17 @@ def serve(folder: Path, port: int, checkpoint: Path = CHECKPOINT) -> None:
                 with index_lock:
                     info = self.folder_info()
                 self.send_json(200, info)
+                return
+            if self.path == "/font.woff2":
+                self.send_content(200, "font/woff2", font)
+                return
+            if self.path == "/table":
+                with index_lock:
+                    photos = [
+                        {"url": f"/photo/{folder_version}/{number}", "x": x, "y": y}
+                        for number, x, y in table_positions(index.image_vectors)
+                    ]
+                self.send_json(200, {"photos": photos})
                 return
             if self.path == "/index-progress":
                 with progress_lock:

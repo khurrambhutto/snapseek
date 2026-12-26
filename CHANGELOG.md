@@ -1,5 +1,11 @@
 # Changelog
 
+## December 26, 2026
+
+- Redesigned the browser app as SnapSeek, a light table where a sample of the indexed photos is arranged by visual similarity.
+- Search now lifts the five closest photos off the table and circles the best match. Selecting another match enlarges it.
+- Bundled the interface font so the page needs no internet connection.
+
 ## December 10, 2026
 
 - Trained and evaluated 256-dimensional projections on frozen ResNet-18 and DistilBERT encoders using the Flickr30k Karpathy split.
